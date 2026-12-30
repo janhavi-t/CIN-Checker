@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIN Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>CIN Checker</h1>
+        <p>Validate Indian Company and LLP Identification Numbers</p>
+    </header>
+
+    <main class="container">
+        <h2>Check Identification Numbers</h2>
+        <p class="description">
+            Enter one or more CINs or LLPINs below. Enter each identifier on a new line.
+        </p>
+
+        <textarea
+            id="identifiers"
+            placeholder="Example:&#10;L22210MH1995PLC084781&#10;AAB-4321"
+            rows="8"></textarea>
+
+        <div class="button-group">
+    <button id="validateBtn">Validate</button>
+    <button id="clearBtn" type="button">Clear</button>
+</div>
+
+<p id="inputCount">0 identifiers entered</p>
+
+        <div id="results"></div>
+    </main>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

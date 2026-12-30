@@ -1,0 +1,247 @@
+
+/* General page styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f6f8;
+    color: #222;
+    margin: 0;
+    padding: 40px 20px;
+}
+
+/* Page header */
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: #173b63;
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+header p {
+    color: #666;
+    margin: 0;
+    font-size: 15px;
+}
+
+/* Main input container */
+.container {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 28px;
+    background-color: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.container h2 {
+    color: #173b63;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.description {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Identifier input */
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #173b63;
+}
+
+/* Validate button */
+button {
+    margin-top: 16px;
+    padding: 11px 24px;
+    background-color: #173b63;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #245581;
+}
+
+/* Results section */
+#results {
+    margin-top: 30px;
+}
+
+#results h3 {
+    color: #173b63;
+    margin-bottom: 15px;
+}
+
+/* Results table */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #e2e5e9;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background-color: #f1f3f6;
+    color: #173b63;
+    font-weight: 600;
+}
+
+/* Validation status */
+.valid {
+    color: #187344;
+    font-weight: bold;
+}
+
+.invalid {
+    color: #c0392b;
+    font-weight: bold;
+}
+
+/* Verification disclaimer */
+.result-note {
+    color: #666;
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+    body {
+        padding: 25px 12px;
+    }
+
+    .container {
+        padding: 18px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    th,
+    td {
+        padding: 9px;
+        font-size: 12px;
+    }
+}
+
+/* Input controls */
+.button-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#clearBtn {
+    background-color: #e8ebef;
+    color: #333;
+}
+
+#clearBtn:hover {
+    background-color: #d9dee5;
+}
+
+#inputCount {
+    color: #777;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.results-heading h3 {
+    margin: 0;
+}
+
+#downloadBtn {
+    margin-top: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .results-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.results-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.results-controls input,
+.results-controls select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.results-controls input {
+    flex: 1;
+    min-width: 0;
+}
+
+.results-controls select {
+    background-color: white;
+}
+
+@media (max-width: 600px) {
+    .results-controls {
+        flex-direction: column;
+    }
+}
+
+.warning {
+    color: #9a6700;
+    background-color: #fff8e6;
+    padding: 8px;
+    border-radius: 4px;
+    margin-top: 10px;
+    font-size: 12px;
+}
