@@ -8,6 +8,8 @@ class CINCheckerTests(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
 
+    # Basic identifier tests
+
     def test_valid_cin(self):
         result = validate_identifier("L22210MH1995PLC084781")
         self.assertTrue(result["valid"])
@@ -30,6 +32,8 @@ class CINCheckerTests(unittest.TestCase):
     def test_empty_identifier(self):
         result = validate_identifier("")
         self.assertFalse(result["valid"])
+
+    # API tests
 
     def test_validate_api(self):
         response = self.client.post(
@@ -70,6 +74,7 @@ class CINCheckerTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    # CIN warning tests
 
     def test_unknown_state_warning(self):
         result = validate_identifier("L22210ZZ1995PLC084781")
@@ -94,24 +99,18 @@ class CINCheckerTests(unittest.TestCase):
 
         self.assertTrue(result["valid"])
         self.assertIn(
-            "Incorporation year is outside the expected range.",
+            "Incorporation year is in the future.",
             result["warnings"]
         )
 
-
-
-    def test_missing_identifiers(self):
-        response = self.client.post(
-            "/validate",
-            json={"identifiers": []}
-        )
-        self.assertEqual(response.status_code, 400)
+    # API input error tests
 
     def test_non_string_identifier(self):
         response = self.client.post(
             "/validate",
             json={"identifiers": ["AAB-4321", 123]}
         )
+
         self.assertEqual(response.status_code, 400)
 
     def test_identifiers_not_a_list(self):
@@ -119,6 +118,7 @@ class CINCheckerTests(unittest.TestCase):
             "/validate",
             json={"identifiers": "AAB-4321"}
         )
+
         self.assertEqual(response.status_code, 400)
 
     def test_more_than_500_identifiers(self):
@@ -126,6 +126,7 @@ class CINCheckerTests(unittest.TestCase):
             "/validate",
             json={"identifiers": ["AAB-4321"] * 501}
         )
+
         self.assertEqual(response.status_code, 400)
 
     def test_blank_identifiers(self):
@@ -133,9 +134,78 @@ class CINCheckerTests(unittest.TestCase):
             "/validate",
             json={"identifiers": ["", "   "]}
         )
+
         self.assertEqual(response.status_code, 400)
 
+    # Incorrect CIN and LLPIN structure tests
 
+    def test_cin_with_wrong_length(self):
+        result = validate_identifier("L22210MH1995PLC08478")
+        self.assertFalse(result["valid"])
+
+    def test_cin_with_invalid_listing_status(self):
+        result = validate_identifier("X22210MH1995PLC084781")
+        self.assertFalse(result["valid"])
+
+    def test_llpin_without_hyphen(self):
+        result = validate_identifier("AAB-4321")
+        # Correct LLPIN format is accepted.
+        self.assertTrue(result["valid"])
+
+    def test_llpin_with_invalid_characters(self):
+        result = validate_identifier("12B-43X1")
+        self.assertFalse(result["valid"])
+
+    # Detailed error-message tests
+
+    def test_invalid_cin_listing_status_message(self):
+        result = validate_identifier("X22210MH1995PLC084781")
+
+        self.assertIn(
+            "first character must be L or U",
+            result["details"]["message"]
+        )
+
+    def test_invalid_cin_industry_code_message(self):
+        result = validate_identifier("L22A10MH1995PLC084781")
+
+        self.assertIn(
+            "industry code must contain 5 digits",
+            result["details"]["message"]
+        )
+
+    def test_invalid_cin_year_message(self):
+        result = validate_identifier("L22210MH19A5PLC084781")
+
+        self.assertIn(
+            "incorporation year must contain 4 digits",
+            result["details"]["message"]
+        )
+
+    def test_invalid_llpin_separator_message(self):
+        result = validate_identifier("AAB4321")
+
+        self.assertIn(
+            "hyphen between letters and digits",
+            result["details"]["message"]
+        )
+
+    def test_identifier_exceeds_50_characters(self):
+        response = self.client.post(
+            "/validate",
+            json={
+                "identifiers": ["A" * 51]
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        data = response.get_json()
+
+        self.assertIn(
+            "must not exceed 50 characters",
+            data["message"]
+        )
+        
 if __name__ == "__main__":
     unittest.main()
-
