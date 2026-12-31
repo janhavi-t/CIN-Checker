@@ -1,7 +1,9 @@
 
 import unittest
-from app import app, validate_identifier
-
+from unittest.mock import Mock, patch
+import requests
+import app as app_module
+from app import app, validate_identifier, fetch_filesure_record
 
 class CINCheckerTests(unittest.TestCase):
 
@@ -206,6 +208,79 @@ class CINCheckerTests(unittest.TestCase):
             "must not exceed 50 characters",
             data["message"]
         )
+
+class FileSureAPITests(unittest.TestCase):
+
+    def test_successful_api_response(self):
+        mock_response = Mock()
+        mock_response.json.return_value = {
+            "data": {
+                "company": "TATA CONSULTANCY SERVICES LIMITED"
+            }
+        }
+
+        with patch.object(app_module, "FILESURE_API_KEY", "test_key"):
+            with patch("app.requests.get", return_value=mock_response):
+                result = fetch_filesure_record(
+                    "L22210MH1995PLC084781",
+                    "CIN"
+                )
+
+        self.assertTrue(result["success"])
+        self.assertIn("data", result)
+
+    def test_api_timeout(self):
+        with patch.object(app_module, "FILESURE_API_KEY", "test_key"):
+            with patch(
+                "app.requests.get",
+                side_effect=requests.exceptions.Timeout
+            ):
+                result = fetch_filesure_record(
+                    "L22210MH1995PLC084781",
+                    "CIN"
+                )
+
+        self.assertFalse(result["success"])
+        self.assertIn("timed out", result["message"])
+
+    def test_api_connection_error(self):
+        with patch.object(app_module, "FILESURE_API_KEY", "test_key"):
+            with patch(
+                "app.requests.get",
+                side_effect=requests.exceptions.ConnectionError
+            ):
+                result = fetch_filesure_record(
+                    "L22210MH1995PLC084781",
+                    "CIN"
+                )
+
+        self.assertFalse(result["success"])
+        self.assertIn("unavailable", result["message"])
+
+    def test_missing_api_key(self):
+        with patch.object(app_module, "FILESURE_API_KEY", None):
+            result = fetch_filesure_record(
+                "L22210MH1995PLC084781",
+                "CIN"
+            )
+
+        self.assertFalse(result["success"])
+        self.assertIn("not configured", result["message"])
+
+    def test_invalid_json_response(self):
+        mock_response = Mock()
+        mock_response.raise_for_status.return_value = None
+        mock_response.json.side_effect = ValueError("Invalid JSON")
+
+        with patch.object(app_module, "FILESURE_API_KEY", "test_key"):
+            with patch("app.requests.get", return_value=mock_response):
+                result = fetch_filesure_record(
+                    "L22210MH1995PLC084781",
+                    "CIN"
+                )
+
+        self.assertFalse(result["success"])
+        self.assertIn("invalid response", result["message"])
         
 if __name__ == "__main__":
     unittest.main()

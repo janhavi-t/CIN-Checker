@@ -1,7 +1,61 @@
 
 from flask import Flask, render_template, request, jsonify
 import re
+import os
+import requests
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv()
+
+FILESURE_API_KEY = os.getenv("FILESURE_API_KEY")
+FILESURE_BASE_URL = "https://api.filesure.in/v1"
+
+def fetch_filesure_record(identifier, identifier_type):
+    if not FILESURE_API_KEY:
+        return {
+            "success": False,
+            "message": "API key is not configured."
+        }
+
+    try:
+        response = requests.get(
+            f"{FILESURE_BASE_URL}/companies/{identifier}",
+            headers={
+                "x-api-key": FILESURE_API_KEY
+            },
+            params={
+                "idType": "llpin" if identifier_type == "LLPIN" else "cin"
+            },
+            timeout=10
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+        
+
+        return {
+            "success": True,
+            "data": data
+        }
+    except requests.exceptions.Timeout:
+        return {
+            "success": False,
+            "message": "FileSure API request timed out."
+        }
+
+    except requests.exceptions.RequestException:
+        return {
+            "success": False,
+            "message": "FileSure API is currently unavailable."
+        }
+
+    except ValueError:
+        return {
+            "success": False,
+            "message": "FileSure returned an invalid response."
+        }
 
 app = Flask(__name__)
 
@@ -276,11 +330,27 @@ def validate():
     seen = set()
 
     for identifier in identifiers:
-
         result = validate_identifier(identifier)
 
         result["duplicate"] = identifier in seen
         seen.add(identifier)
+
+        if result["valid"]:
+            api_result = fetch_filesure_record(
+                identifier,
+                result["type"]
+            )
+
+            if api_result["success"]:
+                result["registry_verification"] = {
+                    "status": "Response received",
+                    "data": api_result["data"]
+                }
+            else:
+                result["registry_verification"] = {
+                    "status": "Unavailable",
+                    "message": api_result["message"]
+                }
 
         results.append(result)
 

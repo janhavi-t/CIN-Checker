@@ -15,6 +15,18 @@ function updateInputCount() {
 
     inputCount.textContent = `${identifiers.length} identifier(s) entered`;
 }
+document.querySelectorAll(".sample-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const identifier = button.dataset.identifier;
+
+        identifiersInput.value = identifiersInput.value.trim()
+            ? identifiersInput.value.trim() + "\n" + identifier
+            : identifier;
+
+        updateInputCount();
+        identifiersInput.focus();
+    });
+});
 
 identifiersInput.addEventListener("input", updateInputCount);
 
@@ -186,6 +198,7 @@ validateBtn.addEventListener("click", async function () {
         });
 
         const data = await response.json();
+        console.log("Validation response:", data);
 
         if (!response.ok || !data.success) {
             throw new Error(data.message || "Validation failed.");

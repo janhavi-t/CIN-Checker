@@ -31,7 +31,32 @@
 
 <p id="inputCount">0 identifiers entered</p>
 
-        <div id="results"></div>
+<div class="sample-section">
+    <p class="sample-heading">Try a sample company</p>
+
+    <div class="sample-buttons">
+        <button type="button" class="sample-btn"
+            data-identifier="L22210MH1995PLC084781">
+            TCS
+        </button>
+
+        <button type="button" class="sample-btn"
+            data-identifier="L85110KA1981PLC013115">
+            Infosys
+        </button>
+
+        <button type="button" class="sample-btn"
+            data-identifier="AAB-8737">
+            Deloitte LLP
+        </button>
+    </div>
+
+    <p class="sample-note">
+        Select a sample to add its identifier to the input box.
+    </p>
+</div>
+
+<div id="results"></div>
     </main>
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>

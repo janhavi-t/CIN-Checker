@@ -13,6 +13,13 @@ A web-based tool for validating Indian Company Identification Numbers (CIN) and 
 - Search and filter validation results.
 - Export results as a CSV file.
 - Display warnings for unrecognised CIN codes and unusual incorporation years.
+- CIN and LLPIN format validation
+- Company and LLP registry lookup through FileSure API
+- API failure handling with independent format validation
+- Sample identifiers for quick testing
+- Duplicate detection
+- Search and filter validation results
+- CSV export
 
 ## Technology Stack
 
@@ -80,6 +87,10 @@ Run the automated tests using:
 This application currently performs structural format validation. It does not verify whether a company or LLP actually exists or is active in the Ministry of Corporate Affairs (MCA) registry.
 
 A correctly formatted identifier should not be treated as proof of official registration.
+
+- Registry verification depends on FileSure API availability and sandbox/live access.
+- Format validation works independently of registry verification.
+- Sandbox access is limited to supported sample records.
 
 ## Future Improvements
 
